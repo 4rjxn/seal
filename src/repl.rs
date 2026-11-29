@@ -22,14 +22,6 @@ impl Repl {
         let mut editor = Editor::<FileCompletion, DefaultHistory>::new().unwrap();
         editor.set_helper(Some(FileCompletion {}));
         editor.set_color_mode(ColorMode::Enabled);
-        editor.bind_sequence(
-            KeyEvent(KeyCode::Up, Modifiers::NONE),
-            HistorySearchBackward,
-        );
-        editor.bind_sequence(
-            KeyEvent(KeyCode::Down, Modifiers::NONE),
-            HistorySearchForward,
-        );
         editor.bind_sequence(KeyEvent::ctrl('p'), HistorySearchBackward);
         editor.bind_sequence(KeyEvent::ctrl('n'), HistorySearchForward);
         let home = env::var("HOME").unwrap_or_else(|_| ".".to_string());
@@ -51,7 +43,7 @@ impl Repl {
             match readline {
                 Ok(line) => {
                     let _ = self.editor.add_history_entry(line.as_str());
-                    let _ = self.editor.save_history(&self.history_path);
+                    let _ = self.editor.append_history(&self.history_path);
                     return Some(line);
                 }
                 Err(ReadlineError::Interrupted) => {
