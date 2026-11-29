@@ -1,17 +1,27 @@
-use std::{fs, io, path::Path};
+use std::{borrow::Cow, fs, io, path::Path};
 
 use rustyline::{
-    Helper,
+    Context, Helper,
     completion::{Completer, Pair},
     error::ReadlineError,
     highlight::Highlighter,
-    hint::Hinter,
+    hint::{Hinter, HistoryHinter},
     validate::Validator,
 };
 
 use crate::repl::string_traits::EscapeSpaces;
 
-pub struct FileCompletion {}
+pub struct FileCompletion {
+    hinter: HistoryHinter,
+}
+
+impl FileCompletion {
+    pub fn new() -> Self {
+        Self {
+            hinter: HistoryHinter::new(),
+        }
+    }
+}
 
 impl Completer for FileCompletion {
     type Candidate = Pair;
@@ -72,18 +82,15 @@ fn produce_replacement(path: &Path, name: String, parent: String) -> String {
 
 impl Hinter for FileCompletion {
     type Hint = String;
+    fn hint(&self, line: &str, pos: usize, ctx: &Context<'_>) -> Option<String> {
+        self.hinter.hint(line, pos, ctx)
+    }
 }
 
 impl Highlighter for FileCompletion {
-    //fn highlight<'l>(&self, line: &'l str, _pos: usize) -> Cow<'l, str> {
-    //    Cow::Owned(highlight_words(line))
-    //}
-    //fn highlight_char(&self, _line: &str, _pos: usize, kind: CmdKind) -> bool {
-    //    if kind == CmdKind::Other {
-    //        return true;
-    //    }
-    //    return false;
-    //}
+    fn highlight_hint<'h>(&self, hint: &'h str) -> Cow<'h, str> {
+        Cow::Owned(format!("\x1b[2m{hint}\x1b[0m"))
+    }
 }
 
 //fn _highlight_words<'l>(line: &'l str) -> String {

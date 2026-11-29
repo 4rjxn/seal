@@ -20,9 +20,7 @@ pub struct Repl {
 impl Repl {
     pub fn new() -> Self {
         let mut editor = Editor::<FileCompletion, DefaultHistory>::new().unwrap();
-        editor.set_helper(Some(FileCompletion {}));
-        editor.set_edit_mode(rustyline::EditMode::Vi);
-        editor.set_keyseq_timeout(Some(10));
+        editor.set_helper(Some(FileCompletion::new()));
         editor.set_color_mode(ColorMode::Enabled);
         editor.bind_sequence(KeyEvent::ctrl('p'), HistorySearchBackward);
         editor.bind_sequence(KeyEvent::ctrl('n'), HistorySearchForward);
